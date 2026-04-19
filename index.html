@@ -2,247 +2,274 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Click Man</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ömer Studio | Cyberpunk Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        :root { --fener-lacivert: #0b132b; --fener-sari: #fca311; --panel-bg: #1c2541; }
-        body { background: var(--fener-lacivert); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
-        
-        /* Menü */
-        #start-screen { position: fixed; inset: 0; background: var(--fener-lacivert); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
-        .btn { background: var(--fener-sari); color: var(--fener-lacivert); border: none; padding: 15px 30px; font-weight: bold; cursor: pointer; border-radius: 8px; margin: 10px; transition: 0.3s; font-size: 1.2rem; }
-        .btn:hover { transform: scale(1.1); filter: brightness(1.2); }
+        :root {
+            --bg-color: #03030b;
+            --panel-bg: rgba(8, 8, 20, 0.95);
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff0055;
+            --neon-yellow: #f3ff00;
+            --text-color: #ffffff;
+            --font-main: 'Rajdhani', sans-serif;
+            --font-header: 'Orbitron', sans-serif;
+            --glow: 0 0 15px var(--neon-blue);
+        }
 
-        /* Oyun Düzeni */
-        #game { display: none; width: 100%; height: 100%; display: grid; grid-template-columns: 300px 1fr 350px; gap: 10px; padding: 10px; }
-        .panel { background: var(--panel-bg); border-radius: 12px; border: 1px solid #3a506b; display: flex; flex-direction: column; padding: 15px; overflow: hidden; }
-        
-        /* Tıklama ve Görevler */
-        #click-zone { background: #0b132b; border: 4px dashed var(--fener-sari); border-radius: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: 0.1s; position: relative; }
-        #click-zone:active { transform: scale(0.97); }
-        .stats { font-size: 1.5rem; color: var(--fener-sari); font-weight: bold; margin-bottom: 20px; text-align: center; }
-        
-        .mission-box { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin-top: 10px; border-left: 4px solid #00ff00; }
+        .classic-theme {
+            --bg-color: #f4f7f6;
+            --panel-bg: #ffffff;
+            --neon-blue: #2c3e50;
+            --neon-pink: #e74c3c;
+            --neon-yellow: #f1c40f;
+            --text-color: #333;
+            --glow: 0 2px 10px rgba(0,0,0,0.1);
+        }
 
-        /* Market */
-        .shop-list { overflow-y: auto; flex-grow: 1; }
-        .item { background: #0b132b; padding: 10px; margin-bottom: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
-        .buy-btn { background: var(--fener-sari); border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .buy-btn:disabled { background: #555; cursor: not-allowed; }
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg-color); color: var(--text-color);
+            font-family: var(--font-main); transition: 0.4s; overflow: hidden;
+        }
 
-        /* Chat ve NPC */
-        #chat-area { flex-grow: 1; overflow-y: auto; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; }
-        .msg { margin-bottom: 6px; line-height: 1.4; }
-        .msg b { color: var(--fener-sari); }
-        .npc-msg { font-style: italic; color: #00d4ff; }
-        .system-msg { color: #ff4757; font-weight: bold; }
-        
-        #input-box { display: flex; gap: 5px; }
-        #input-box input { flex-grow: 1; background: #0b132b; border: 1px solid var(--fener-sari); color: white; padding: 8px; border-radius: 4px; }
+        /* --- AÇILIŞ VE GİRİŞ SİSTEMİ --- */
+        #authScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #101025 0%, #000 100%);
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
 
-        /* Skor Tablosu */
-        #leaderboard { list-style: none; padding: 0; }
-        #leaderboard li { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #3a506b; }
-        .rank-1 { color: gold; font-weight: bold; }
+        .auth-panel {
+            background: var(--panel-bg); border: 2px solid var(--neon-blue);
+            box-shadow: var(--glow); padding: 40px; width: 360px; text-align: center;
+            border-radius: 10px; position: relative;
+        }
+
+        .auth-panel h1 { font-family: var(--font-header); color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+
+        .field { width: 100%; padding: 12px; margin: 10px 0; background: #000; border: 1px solid var(--neon-blue); color: #fff; box-sizing: border-box; }
+
+        .btn-neon {
+            width: 100%; padding: 12px; border: none; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; transition: 0.3s; letter-spacing: 2px;
+        }
+        .btn-blue { background: var(--neon-blue); color: #000; }
+        .btn-pink { background: var(--neon-pink); color: #fff; }
+
+        /* --- ANA HUB YÜZÜ --- */
+        #mainHub { display: none; height: 100vh; grid-template-columns: 1fr 320px; }
+
+        .main-view { padding: 30px; overflow-y: auto; background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://www.transparenttextures.com/patterns/asfalt-dark.png'); }
+
+        .search-container { position: sticky; top: 0; background: var(--bg-color); padding: 10px; z-index: 100; margin-bottom: 20px; }
+        .search-bar { width: 100%; padding: 15px; background: rgba(255,255,255,0.05); border: none; border-bottom: 2px solid var(--neon-blue); color: white; font-size: 18px; outline: none; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .game-card {
+            background: var(--panel-bg); border: 1px solid var(--neon-blue); padding: 25px; border-radius: 5px;
+            text-align: center; text-decoration: none; color: inherit; transition: 0.3s;
+        }
+        .game-card:hover { transform: translateY(-5px); box-shadow: var(--glow); background: rgba(0, 243, 255, 0.05); border-color: var(--neon-pink); }
+        .game-card.off { opacity: 0.3; pointer-events: none; }
+
+        /* SAĞ PANEL (SİDEBAR) */
+        .sidebar { background: var(--panel-bg); border-left: 2px solid var(--neon-blue); padding: 25px; display: flex; flex-direction: column; gap: 15px; }
+
+        .side-item {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 15px; cursor: pointer; text-align: left;
+            font-family: var(--font-header); font-size: 13px; transition: 0.3s;
+        }
+        .side-item:hover { background: var(--neon-blue); color: #000; box-shadow: var(--glow); }
+
+        /* MODAL SİSTEMİ */
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--panel-bg); border: 2px solid var(--neon-yellow);
+            padding: 30px; width: 420px; z-index: 10000; box-shadow: 0 0 50px #000;
+        }
+        .modal-h { border-bottom: 1px solid var(--neon-yellow); margin-bottom: 15px; padding-bottom: 10px; font-family: var(--font-header); color: var(--neon-yellow); display: flex; justify-content: space-between; }
+
+        /* DINOFAST OYUN ALANI */
+        #dinoCanvas { background: #000; border: 1px solid #333; display: block; margin: 0 auto; }
+
+        .scanline { width: 100%; height: 100%; position: fixed; top: 0; left: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); z-index: 10001; pointer-events: none; background-size: 100% 2px, 3px 100%; }
     </style>
 </head>
-<body>
+<body class="cyber-theme">
 
-<div id="start-screen">
-    <h1 style="color: var(--fener-sari);">CLICK MAN</h1>
-    <p>Yaşayan NPC'ler ve Görevler Dünyasına Hoş Geldin</p>
-    <div>
-        <button class="btn" onclick="initGame('Online')">ONLINE BAŞLAT</button>
-        <button class="btn" onclick="initGame('Offline')">OFFLINE BAŞLAT</button>
-    </div>
-</div>
+    <div class="scanline"></div>
+    <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3"></audio>
 
-<div id="game">
-    <div class="panel">
-        <h3 style="color: var(--fener-sari); margin-top:0;">📋 GÖREVLER</h3>
-        <div id="mission-container"></div>
-        <hr style="width:100%; border:0.5px solid #3a506b; margin: 15px 0;">
-        <h3 style="color: var(--fener-sari);">🛒 MARKET</h3>
-        <div class="shop-list" id="shop"></div>
-    </div>
-
-    <div class="panel">
-        <div class="stats">
-            SKOR: <span id="user-score">0</span> <br>
-            <small style="font-size: 1rem; color: #fff;">Güç: +<span id="user-power">1</span> / Tık</small>
+    <div id="authScreen">
+        <div class="auth-panel" id="loginBox">
+            <h1 data-key="title">ÖMER STUDIO</h1>
+            <input type="text" id="lUser" class="field" placeholder="Kullanıcı Adı">
+            <input type="password" id="lPass" class="field" placeholder="Şifre">
+            <button class="btn-neon btn-blue" onclick="auth('login')" data-key="btn_login">GİRİŞ YAP</button>
+            <p style="font-size: 12px; margin-top: 15px; cursor: pointer; color: var(--neon-yellow);" onclick="toggleAuth(false)">[ KAYIT OL ]</p>
         </div>
-        <div id="click-zone" onclick="handleUserClick()">
-            <span style="font-size: 5rem;">🖱️</span>
-            <p>TIKLA VE KAZAN!</p>
+
+        <div class="auth-panel" id="regBox" style="display:none;">
+            <h1 data-key="reg_title">YENİ ÜYELİK</h1>
+            <input type="text" id="rUser" class="field" placeholder="Kullanıcı Adı">
+            <input type="password" id="rPass" class="field" placeholder="Şifre">
+            <input type="password" id="rPassC" class="field" placeholder="Şifre Tekrar">
+            <button class="btn-neon btn-pink" onclick="auth('reg')" data-key="btn_reg">KAYDI TAMAMLA</button>
+            <p style="font-size: 12px; margin-top: 15px; cursor: pointer; color: var(--neon-yellow);" onclick="toggleAuth(true)">[ GİRİŞE DÖN ]</p>
         </div>
     </div>
 
-    <div class="panel">
-        <h3 style="color: var(--fener-sari); margin-top:0;">🏆 SKOR TABLOSU</h3>
-        <ul id="leaderboard"></ul>
-        <hr style="width:100%; border:0.5px solid #3a506b; margin: 15px 0;">
-        <h3 style="color: var(--fener-sari);">💬 CANLI SOHBET</h3>
-        <div id="chat-area"></div>
-        <div id="input-box">
-            <input type="text" id="chat-input" placeholder="NPC'lere bir şey sor..." onkeypress="if(event.key==='Enter') sendChat()">
-            <button class="buy-btn" onclick="sendChat()">GÖNDER</button>
-        </div>
-    </div>
-</div>
-
-<script>
-    let user = { score: 0, power: 1, missionsDone: 0 };
-    let npcs = [
-        { name: "ÖmerBot", score: 150, power: 2, personality: "Lider" },
-        { name: "GeceYolcusu", score: 80, power: 1, personality: "Yardımsever" },
-        { name: "KodUstası", score: 300, power: 5, personality: "Ciddi" }
-    ];
-
-    const shopItems = [
-        { name: "Bakır Tık", cost: 50, power: 2, icon: "🥉" },
-        { name: "Gümüş Tık", cost: 250, power: 10, icon: "🥈" },
-        { name: "Altın Tık", cost: 1000, power: 50, icon: "🥇" },
-        { name: "Elmas İşlemci", cost: 5000, power: 250, icon: "💎" },
-        { name: "OmerStudio AI", cost: 20000, power: 1000, icon: "🤖" }
-    ];
-
-    const missions = [
-        { id: 1, text: "100 Puana Ulaş", target: 100, reward: 50, done: false },
-        { id: 2, text: "500 Puan Kas", target: 500, reward: 200, done: false },
-        { id: 3, text: "Marketten İlk Alışverişini Yap", target: 1, type: "buy", reward: 500, done: false }
-    ];
-
-    function initGame(mode) {
-        document.getElementById('start-screen').style.display = 'none';
-        document.getElementById('game').style.display = 'grid';
-        addChat("Sistem", mode + " mod başlatıldı. NPC'ler şu an aktif!", "system-msg");
-        renderShop();
-        renderMissions();
-        startNpcLogic();
-        updateUI();
-    }
-
-    function handleUserClick() {
-        user.score += user.power;
-        checkMissions();
-        updateUI();
-    }
-
-    function startNpcLogic() {
-        setInterval(() => {
-            npcs.forEach(npc => {
-                npc.score += npc.power + Math.floor(Math.random() * 5);
-            });
-            updateLeaderboard();
-        }, 2000);
-
-        setInterval(() => {
-            if (Math.random() > 0.7) {
-                let rNpc = npcs[Math.floor(Math.random() * npcs.length)];
-                let quotes = [
-                    "Beyler skor tablosunda yükseliyorum!",
-                    "Marketten yeni eşya aldım, süpermiş.",
-                    "Bu oyun çok sarıyor ya.",
-                    "Click Man oynamak bir ayrıcalık!",
-                    "Skorumu gördünüz mü? Beni geçemezsiniz."
-                ];
-                addChat(rNpc.name, quotes[Math.floor(Math.random() * quotes.length)], "npc-msg");
-            }
-        }, 8000);
-    }
-
-    function sendChat() {
-        let inp = document.getElementById('chat-input');
-        let msg = inp.value.trim();
-        if(!msg) return;
-        addChat("Sen", msg);
-        inp.value = "";
-        setTimeout(() => {
-            let reply = "";
-            let rNpc = npcs[Math.floor(Math.random() * npcs.length)];
-            let lowMsg = msg.toLowerCase();
-            if(lowMsg.includes("selam") || lowMsg.includes("merhaba")) reply = "Selam dostum! Hoş geldin Click Man dünyasına.";
-            else if(lowMsg.includes("nasılsın")) reply = "İyiyim, tık tık puan kasıyorum. Sen?";
-            else if(lowMsg.includes("skor") || lowMsg.includes("puan")) reply = "Skor tablosunda amansız bir yarış var!";
-            else if(lowMsg.includes("yardım")) reply = "Marketten güçlendirme alarak daha hızlı puan kasabilirsin.";
-            else reply = "Anlamadım ama haklı olabilirsin, tıkla tıkla!";
-            addChat(rNpc.name, reply, "npc-msg");
-        }, 1000);
-    }
-
-    function addChat(sender, text, className = "") {
-        let area = document.getElementById('chat-area');
-        let d = document.createElement('div');
-        d.className = "msg " + className;
-        d.innerHTML = `<b>${sender}:</b> ${text}`;
-        area.appendChild(d);
-        area.scrollTop = area.scrollHeight;
-    }
-
-    function renderShop() {
-        let shop = document.getElementById('shop');
-        shop.innerHTML = shopItems.map(item => `
-            <div class="item">
-                <span>${item.icon} ${item.name} (+${item.power})</span>
-                <button class="buy-btn" id="btn-${item.name.replace(/ /g,'')}" onclick="buyItem('${item.name}', ${item.cost}, ${item.power})">${item.cost}</button>
+    <div id="mainHub">
+        <div class="main-view">
+            <div class="search-container">
+                <input type="text" id="search" class="search-bar" placeholder="OYUN VEYA ARKADAŞ ARA..." onkeyup="doSearch()">
             </div>
-        `).join('');
-    }
 
-    function buyItem(name, cost, pwr) {
-        if(user.score >= cost) {
-            user.score -= cost;
-            user.power += pwr;
-            addChat("Sistem", `${name} satın alındı! Tıklama gücün arttı.`, "system-msg");
-            let m = missions.find(x => x.type === "buy");
-            if(m && !m.done) { m.done = true; user.score += m.reward; renderMissions(); }
-            updateUI();
+            <div class="game-grid" id="grid">
+                <a href="https://omerfarukevran430-ctrl.github.io/omercraft/" class="game-card"><h3>ÖmerCraft</h3><p>Survival Engine</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/aftg/" class="game-card"><h3>SeçimCraft</h3><p>Strategy Sim</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/Click-Man/" class="game-card"><h3>Click Man</h3><p>Action Clicker</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/ads-z/" class="game-card"><h3>No Escape</h3><p>Security Breach</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/Tekin-prototip/" class="game-card"><h3>TekinZOR Prototip</h3><p>Dev Build</p></a>
+                <a href="#" class="game-card off"><h3>TekinZOR</h3><p>[ OFFLINE ]</p></a>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h2 style="font-family: var(--font-header); color: var(--neon-blue); font-size: 18px;">NAVIGASYON</h2>
+            <div class="side-item" onclick="openMod('profileMod')">👤 <span data-key="nav_account">HESABIM</span></div>
+            <div class="side-item" onclick="document.getElementById('search').focus()">🎮 <span data-key="nav_games">OYUNLAR</span></div>
+            <div class="side-item" onclick="openMod('dinoMod'); startDino();">🦖 DinoFAST</div>
+            <div class="side-item" onclick="openMod('settingsMod')">⚙️ <span data-key="nav_settings">AYARLAR</span></div>
+
+            <div style="margin-top: 20px;">
+                <h4 style="color: var(--neon-pink); font-size: 12px;">SOSYAL MEDYA</h4>
+                <a href="https://www.youtube.com/@TheBaddking2" style="color:#aaa; text-decoration:none; display:block; margin: 5px 0;">baddking 2</a>
+                <a href="https://www.youtube.com/@Tekini%C5%9Fko" style="color:#aaa; text-decoration:none; display:block; margin: 5px 0;">Tekinişko</a>
+                <a href="https://www.youtube.com/@TheBaddking" style="color:#aaa; text-decoration:none; display:block; margin: 5px 0;">TheBaddking</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileMod" class="modal">
+        <div class="modal-h"><span>PROFILE_EDIT</span> <span style="cursor:pointer" onclick="closeMod('profileMod')">[X]</span></div>
+        <input type="text" id="upUser" class="field" placeholder="Kullanıcı Adı Değiştir">
+        <input type="password" id="upPass" class="field" placeholder="Şifre Değiştir">
+        <textarea id="upBio" class="field" style="height:80px;" placeholder="Hesap Açıklaması..."></textarea>
+        <input type="text" id="upYT" class="field" placeholder="YouTube Kanal Adın">
+        <button class="btn-neon btn-blue" onclick="saveProfile()">KAYDET</button>
+    </div>
+
+    <div id="settingsMod" class="modal">
+        <div class="modal-h"><span>SYSTEM_CONFIG</span> <span style="cursor:pointer" onclick="closeMod('settingsMod')">[X]</span></div>
+        <label>Tema Seçimi:</label>
+        <select onchange="setTheme(this.value)" class="field">
+            <option value="cyber">Cyberpunk (Neon)</option>
+            <option value="classic">Klasik (Sade)</option>
+        </select>
+        <label>Dil / Language:</label>
+        <select onchange="setLang(this.value)" class="field">
+            <option value="tr">Türkçe</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+        </select>
+        <button class="btn-neon btn-pink" onclick="toggleMusic()">MÜZİK AÇ/KAPAT</button>
+    </div>
+
+    <div id="dinoMod" class="modal">
+        <div class="modal-h"><span>DinoFAST RUNNER</span> <span style="cursor:pointer" onclick="closeMod('dinoMod')">[X]</span></div>
+        <canvas id="dinoCanvas" width="350" height="150"></canvas>
+        <p style="font-size: 12px; text-align:center;">Zıplamak için tıklayın! Engellerden kaçın.</p>
+    </div>
+
+    <script>
+        let uData = { name: "", pass: "", bio: "", yt: "" };
+        const i18n = {
+            tr: { title: "ÖMER STUDIO", btn_login: "GİRİŞ YAP", nav_account: "HESABIM", nav_settings: "AYARLAR" },
+            en: { title: "OMER STUDIO", btn_login: "LOGIN", nav_account: "ACCOUNT", nav_settings: "SETTINGS" }
+        };
+
+        function toggleAuth(isL) {
+            document.getElementById('loginBox').style.display = isL ? 'block' : 'none';
+            document.getElementById('regBox').style.display = isL ? 'none' : 'block';
         }
-    }
 
-    function renderMissions() {
-        let mBox = document.getElementById('mission-container');
-        mBox.innerHTML = missions.map(m => `
-            <div class="mission-box" style="border-left-color: ${m.done ? '#00ff00' : '#ffcc00'}">
-                <small>${m.done ? '✅ TAMAMLANDI' : '🎯 GÖREV'}</small><br>
-                <b>${m.text}</b><br>
-                <small>Ödül: ${m.reward} Puan</small>
-            </div>
-        `).join('');
-    }
-
-    function checkMissions() {
-        missions.forEach(m => {
-            if(!m.done && m.target && user.score >= m.target && !m.type) {
-                m.done = true;
-                user.score += m.reward;
-                addChat("Sistem", `GÖREV TAMAMLANDI: ${m.text}! +${m.reward} puan kazandın.`, "system-msg");
-                renderMissions();
+        function auth(t) {
+            if(t === 'reg') {
+                const n = document.getElementById('rUser').value;
+                const p = document.getElementById('rPass').value;
+                if(n && p === document.getElementById('rPassC').value) {
+                    uData.name = n; uData.pass = p; alert("Kayıt Başarılı!"); toggleAuth(true);
+                }
+            } else {
+                if(document.getElementById('lUser').value === uData.name && document.getElementById('lPass').value === uData.pass && uData.name !== "") {
+                    document.getElementById('authScreen').style.display = 'none';
+                    document.getElementById('mainHub').style.display = 'grid';
+                    document.getElementById('bgMusic').play();
+                } else { alert("Erişim Reddedildi!"); }
             }
-        });
-    }
+        }
 
-    function updateLeaderboard() {
-        let all = [...npcs, { name: "SEN (Oyuncu)", score: user.score, isPlayer: true }];
-        all.sort((a, b) => b.score - a.score);
-        let lb = document.getElementById('leaderboard');
-        lb.innerHTML = all.map((p, index) => `
-            <li class="${index === 0 ? 'rank-1' : ''}">
-                <span>${index + 1}. ${p.name}</span>
-                <span>${Math.floor(p.score)}</span>
-            </li>
-        `).join('');
-    }
+        function openMod(id) { document.getElementById(id).style.display = 'block'; }
+        function closeMod(id) { document.getElementById(id).style.display = 'none'; }
 
-    function updateUI() {
-        document.getElementById('user-score').innerText = Math.floor(user.score);
-        document.getElementById('user-power').innerText = user.power;
-        shopItems.forEach(item => {
-            let btn = document.getElementById('btn-' + item.name.replace(/ /g,''));
-            if(btn) btn.disabled = user.score < item.cost;
-        });
-        updateLeaderboard();
-    }
-</script>
+        function saveProfile() {
+            uData.name = document.getElementById('upUser').value || uData.name;
+            uData.bio = document.getElementById('upBio').value;
+            uData.yt = document.getElementById('upYT').value;
+            if(document.getElementById('upPass').value) uData.pass = document.getElementById('upPass').value;
+            alert("Profil Verileri Güncellendi."); closeMod('profileMod');
+        }
 
+        function setTheme(v) { document.body.className = v + '-theme'; }
+        function setLang(v) {
+            const d = i18n[v] || i18n['en'];
+            document.querySelectorAll('[data-key]').forEach(el => { el.innerText = d[el.getAttribute('data-key')]; });
+        }
+
+        function toggleMusic() { 
+            const m = document.getElementById('bgMusic');
+            m.paused ? m.play() : m.pause();
+        }
+
+        function doSearch() {
+            let f = document.getElementById('search').value.toUpperCase();
+            let c = document.getElementById('grid').getElementsByClassName('game-card');
+            for (let i = 0; i < c.length; i++) {
+                c[i].style.display = c[i].innerText.toUpperCase().includes(f) ? "" : "none";
+            }
+        }
+
+        // DINOFAST OYUN MANTIĞI
+        let dinoY = 130, dinoV = 0, obsX = 350, score = 0, isGame = false;
+        const canvas = document.getElementById('dinoCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function startDino() { isGame = true; score = 0; obsX = 350; animateDino(); }
+        canvas.onclick = () => { if(dinoY === 130) dinoV = -8; };
+
+        function animateDino() {
+            if(!isGame) return;
+            ctx.clearRect(0,0,350,150);
+            
+            dinoV += 0.4; dinoY += dinoV;
+            if(dinoY > 130) { dinoY = 130; dinoV = 0; }
+            
+            ctx.fillStyle = "#00f3ff"; ctx.fillRect(20, dinoY, 20, 20); // Dino
+            ctx.fillStyle = "#ff0055"; ctx.fillRect(obsX, 130, 15, 20); // Engel
+            
+            obsX -= 5;
+            if(obsX < -20) { obsX = 350; score++; }
+            
+            // Çarpışma
+            if(obsX < 40 && obsX > 10 && dinoY > 110) { 
+                alert("Sistem Çöktü! Skor: " + score); isGame = false; 
+            } else { requestAnimationFrame(animateDino); }
+        }
+    </script>
 </body>
 </html>
