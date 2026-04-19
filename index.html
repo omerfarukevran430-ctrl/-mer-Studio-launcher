@@ -4,299 +4,435 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ömer Studio - Game Launcher</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
-        /* --- AÇILIŞ EKRANI --- */
-        #splash-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 10000;
-            transition: opacity 0.8s;
+        /* Genel Tasarım ve Lacivert/Sarı Tema */
+        :root {
+            --bg-color: #0a0e17;
+            --panel-bg: #121a2f;
+            --primary-color: #FFED00; /* Sarı vurgu */
+            --primary-hover: #e6d500;
+            --text-main: #ffffff;
+            --text-muted: #a0aabf;
+            --border-color: #1e2a4a;
         }
-        .splash-title { font-family: 'Orbitron'; font-size: 4rem; color: #fff; letter-spacing: 5px; }
-        .splash-subtitle { font-family: 'VT323'; font-size: 2rem; color: #fff; margin-top: 10px; }
-        .loader-container { width: 300px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 30px; overflow: hidden; }
-        .loader-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 15px #fff; }
 
-        /* --- KAYIT & GİRİŞ EKRANI --- */
-        #auth-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 9999;
-        }
-        .auth-box {
-            background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.1); width: 350px; text-align: center;
-            backdrop-filter: blur(10px);
-        }
-        .auth-box h2 { font-family: 'Orbitron'; margin-bottom: 25px; color: #00f2fe; }
-        .auth-box input {
-            width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px;
-            border: none; background: rgba(255,255,255,0.1); color: white; outline: none; box-sizing: border-box;
-        }
-        .auth-btn {
-            width: 100%; padding: 12px; border-radius: 10px; border: none;
-            background: #00f2fe; color: #000; font-weight: bold; cursor: pointer; margin-bottom: 10px;
-        }
-        .auth-btn:hover { background: #4facfe; }
-        .switch-auth { color: #94a3b8; cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
-
-        /* --- ANA UYGULAMA --- */
         body {
-            margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            color: white; height: 100vh; display: flex; overflow: hidden;
-        }
-        .app-container { display: none; width: 100%; height: 100%; padding: 20px; box-sizing: border-box; gap: 20px; }
-        .main-section { flex: 1; display: flex; flex-direction: column; }
-        .header h1 { font-family: 'Orbitron'; font-size: 3rem; margin: 0; color: #00f2fe; }
-        .header h2 { font-family: 'VT323'; font-size: 1.5rem; color: #ff0844; }
-        .content-area {
-            flex: 1; background: rgba(255, 255, 255, 0.05); border-radius: 25px; padding: 30px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.5); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1); overflow-y: auto;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        /* SIDEBAR */
-        .sidebar { width: 250px; background: rgba(15, 23, 42, 0.8); border-radius: 25px; padding: 20px; display: flex; flex-direction: column; transition: 0.4s; }
-        .sidebar.collapsed { width: 80px; align-items: center; }
-        .menu-item {
-            display: flex; align-items: center; padding: 15px; color: #94a3b8; cursor: pointer;
-            border-radius: 15px; transition: 0.3s; margin-bottom: 10px; white-space: nowrap;
+        /* Üst Menü (Navbar) */
+        .navbar {
+            background-color: var(--panel-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-color);
         }
-        .menu-item:hover, .menu-item.active { background: linear-gradient(90deg, #00f2fe, #4facfe); color: #0f172a; }
-        .menu-item i { font-size: 1.5rem; min-width: 35px; margin-right: 15px; text-align: center; }
-        .sidebar.collapsed .menu-text { display: none; }
 
-        /* OYUN KARTLARI */
-        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-        .card {
-            background: rgba(30, 41, 59, 0.7); border-radius: 20px; padding: 20px;
-            text-align: center; text-decoration: none; color: white; transition: 0.3s;
-            border: 1px solid rgba(255,255,255,0.1);
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            letter-spacing: 1px;
         }
-        .card:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3); }
-        .card i { font-size: 3rem; margin-bottom: 15px; color: #00f2fe; }
 
-        /* PANELLER */
-        .panel { display: none; animation: fadeIn 0.5s; }
-        .panel.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 5px 15px;
+            width: 300px;
+        }
 
-        /* dinoFAST ÖZEL */
-        .game-wrapper { position: relative; width: 100%; max-width: 800px; height: 300px; border-radius: 15px; overflow: hidden; border: 2px solid rgba(255,255,255,0.1); background: #1e3c72; margin: 0 auto; }
-        canvas { display: block; width: 100%; height: 100%; }
-        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; }
-        .overlay.hidden { display: none; }
-        .stats { display: flex; justify-content: space-around; font-family: 'VT323'; font-size: 1.5rem; margin-top: 15px; color: #4ade80; }
+        .search-bar input {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
+            padding: 5px;
+        }
+
+        .nav-buttons button {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: 10px;
+        }
+
+        .nav-buttons button:hover {
+            background-color: var(--border-color);
+        }
+
+        .nav-buttons .account-btn {
+            background-color: var(--primary-color);
+            color: #000;
+            font-weight: bold;
+            border: none;
+        }
+
+        .nav-buttons .account-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Ana İçerik ve Oyun Izgarası */
+        .main-content {
+            padding: 40px;
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 237, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .game-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .play-btn {
+            background-color: var(--border-color);
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .game-card:hover .play-btn {
+            background-color: var(--primary-color);
+            color: #000;
+        }
+
+        /* Kapalı/Bakımda Olan Oyunlar */
+        .game-card.disabled {
+            opacity: 0.5;
+            pointer-events: none; /* Tıklamayı engeller */
+            filter: grayscale(100%);
+        }
+        
+        .game-card.disabled .play-btn {
+            background-color: #333;
+            color: #888;
+        }
+
+        /* Sosyal Medya Alt Bilgisi */
+        .footer {
+            background-color: var(--panel-bg);
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .social-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .social-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Hesap Modalı (Açılır Pencere) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 30px;
+            width: 400px;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .close-btn:hover { color: red; }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 60px; height: 60px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 24px; color: #000; font-weight: bold;
+            margin-right: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .yt-bind-btn {
+            width: 100%;
+            background-color: #FF0000; /* YouTube Kırmızısı */
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .yt-bind-btn:hover { background-color: #cc0000; }
+
+        .save-btn {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
     </style>
 </head>
 <body>
 
-    <div id="splash-screen">
-        <h1 class="splash-title">ÖMER STUDİO</h1>
-        <h2 class="splash-subtitle">GAME LAUNCHER</h2>
-        <div class="loader-container"><div class="loader-fill" id="loaderFill"></div></div>
-    </div>
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+    </audio>
 
-    <div id="auth-screen">
-        <div class="auth-box" id="loginBox">
-            <h2>GİRİŞ YAP</h2>
-            <input type="text" id="loginUser" placeholder="Kullanıcı Adı">
-            <input type="password" id="loginPass" placeholder="Şifre">
-            <button class="auth-btn" onclick="handleLogin()">GİRİŞ</button>
-            <p class="switch-auth" onclick="toggleAuth()">Hesabın yok mu? Kayıt Ol</p>
+    <div class="navbar">
+        <div class="logo">Ömer Studio</div>
+        
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="Oyun veya arkadaş ara..." onkeyup="searchGames()">
         </div>
-        <div class="auth-box" id="registerBox" style="display:none;">
-            <h2>KAYIT OL</h2>
-            <input type="text" id="regUser" placeholder="Yeni Kullanıcı Adı">
-            <input type="password" id="regPass" placeholder="Yeni Şifre">
-            <button class="auth-btn" onclick="handleRegister()">KAYIT OL</button>
-            <p class="switch-auth" onclick="toggleAuth()">Zaten hesabın var mı? Giriş Yap</p>
+
+        <div class="nav-buttons">
+            <button onclick="toggleMusic()" id="musicBtn">Müzik: Kapalı</button>
+            <button class="account-btn" onclick="openModal()">Hesabım</button>
         </div>
     </div>
 
-    <div class="app-container" id="mainApp">
-        <div class="main-section">
-            <div class="header">
-                <h1>Ömer Studio</h1>
-                <h2 id="welcomeUser">Hoş geldin, Oyuncu</h2>
-            </div>
-            <div class="content-area">
-                <div id="oyunlar" class="panel active">
-                    <h2 style="font-family: 'Orbitron'; margin-bottom: 20px;">Kütüphane</h2>
-                    <div class="grid-container">
-                        <a href="https://codepen.io/baddking/pen/XJjGoKJ" target="_blank" class="card"><i class="fas fa-cubes"></i><h3>ÖmerCraft</h3></a>
-                        <a href="https://codepen.io/baddking/pen/YPGgdGQ" target="_blank" class="card"><i class="fas fa-check-to-slot"></i><h3>SeçimCraft</h3></a>
-                        <a href="https://codepen.io/baddking/pen/zxKbyPq" target="_blank" class="card"><i class="fas fa-dumbbell"></i><h3>TekinZOR</h3></a>
-                        <a href="https://codepen.io/baddking/pen/zxKbyBG" target="_blank" class="card"><i class="fas fa-person-running"></i><h3>No escape</h3></a>
-                        <a href="https://codepen.io/baddking/pen/WbGWeee" target="_blank" class="card"><i class="fas fa-gears"></i><h3>TekinZOR Prototip</h3></a>
-                        <a href="https://omerfarukevran430-ctrl.github.io/Click-Man/" target="_blank" class="card"><i class="fas fa-mouse-pointer"></i><h3>Click Man</h3></a>
-                    </div>
-                </div>
+    <div class="main-content">
+        <div class="section-title">Kütüphane</div>
+        
+        <div class="game-grid" id="gameGrid">
+            
+            <a href="https://omerfarukevran430-ctrl.github.io/omercraft/" class="game-card">
+                <div class="game-icon">⛏️</div>
+                <div class="game-title">ÖmerCraft</div>
+                <div class="play-btn">Oyna</div>
+            </a>
 
-                <div id="sosyal" class="panel">
-                    <h2 style="font-family: 'Orbitron'; margin-bottom: 20px;">Sosyal Medya</h2>
-                    <div class="grid-container">
-                        <a href="https://www.youtube.com/@TheBaddking2" target="_blank" class="card"><i class="fab fa-youtube" style="color:#ff0000;"></i><h3>TheBaddking2</h3></a>
-                        <a href="https://codepen.io/baddking" target="_blank" class="card"><i class="fab fa-codepen"></i><h3>baddking</h3></a>
-                    </div>
-                </div>
+            <a href="https://omerfarukevran430-ctrl.github.io/aftg/" class="game-card">
+                <div class="game-icon">🗳️</div>
+                <div class="game-title">SeçimCraft</div>
+                <div class="play-btn">Oyna</div>
+            </a>
 
-                <div id="dinofast" class="panel">
-                    <h2 style="font-family: 'Orbitron'; margin-bottom: 20px;">dinoFAST</h2>
-                    <div class="game-wrapper">
-                        <canvas id="dinoCanvas" width="800" height="300"></canvas>
-                        <div id="gameOverlay" class="overlay">
-                            <h2 style="color:#4ade80; font-family:'Orbitron';">dinoFAST</h2>
-                            <button class="auth-btn" style="width:150px;" id="startBtn">OYNA</button>
-                        </div>
-                    </div>
-                    <div class="stats">
-                        <span id="scoreDisplay">Skor: 0</span>
-                        <span id="highScoreDisplay">En Yüksek: 0</span>
-                    </div>
-                </div>
-            </div>
+            <a href="#" class="game-card disabled">
+                <div class="game-icon">🏃</div>
+                <div class="game-title">TekinZOR</div>
+                <div class="play-btn">Geçici Olarak Kapalı</div>
+            </a>
+
+            <a href="https://omerfarukevran430-ctrl.github.io/Tekin-prototip/" class="game-card">
+                <div class="game-icon">⚙️</div>
+                <div class="game-title">TekinZOR Prototip</div>
+                <div class="play-btn">Test Et</div>
+            </a>
+
+            <a href="https://omerfarukevran430-ctrl.github.io/ads-z/" class="game-card">
+                <div class="game-icon">🚪</div>
+                <div class="game-title">No Escape</div>
+                <div class="play-btn">Oyna</div>
+            </a>
+
+            <a href="#" class="game-card">
+                <div class="game-icon">🖱️</div>
+                <div class="game-title">Tıklama Oyunu</div>
+                <div class="play-btn">Oyna</div>
+            </a>
+
         </div>
+    </div>
 
-        <div class="sidebar" id="sidebar">
-            <i class="fas fa-bars" id="toggleBtn" style="font-size: 1.5rem; cursor:pointer; margin-bottom:30px;"></i>
-            <div class="menu-item active" data-target="oyunlar"><i class="fas fa-gamepad"></i><span class="menu-text">Oyunlar</span></div>
-            <div class="menu-item" data-target="sosyal"><i class="fas fa-globe"></i><span class="menu-text">Sosyal</span></div>
-            <div class="menu-item" data-target="dinofast"><i class="fas fa-dragon"></i><span class="menu-text">dinoFAST</span></div>
-            <div class="menu-item" onclick="logout()" style="margin-top:auto; color:#ff4757;"><i class="fas fa-sign-out-alt"></i><span class="menu-text">Çıkış Yap</span></div>
+    <div class="footer">
+        <div class="social-links">
+            <a href="https://www.youtube.com/@TheBaddking2" target="_blank">YouTube: baddking 2</a>
+            <span>|</span>
+            <a href="https://www.youtube.com/@Tekini%C5%9Fko" target="_blank">YouTube: Tekinişko</a>
+            <span>|</span>
+            <a href="https://www.youtube.com/@TheBaddking" target="_blank">YouTube: TheBaddking</a>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="accountModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div class="profile-header">
+                <div class="avatar">Ö</div>
+                <div>
+                    <h2 style="margin: 0; color: var(--primary-color);">Oyuncu_1</h2>
+                    <span style="color: var(--text-muted); font-size: 14px;">Çevrimiçi</span>
+                </div>
+            </div>
+
+            <label for="userBio" style="color: var(--text-muted); font-size: 14px;">Hesap Açıklaması:</label>
+            <textarea id="userBio" placeholder="Kendinden bahset..."></textarea>
+
+            <button class="yt-bind-btn" onclick="alert('YouTube hesabına bağlanıyor...')">
+                ▶ YouTube Hesabına Bağla
+            </button>
+
+            <button class="save-btn" onclick="saveProfile()">Değişiklikleri Kaydet</button>
         </div>
     </div>
 
     <script>
-        // --- 1. AÇILIŞ EKRANI MANTIĞI ---
-        window.onload = () => {
-            const fill = document.getElementById('loaderFill');
-            let width = 0;
-            const interval = setInterval(() => {
-                width += 2;
-                fill.style.width = width + '%';
-                if (width >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        document.getElementById('splash-screen').style.opacity = '0';
-                        setTimeout(() => {
-                            document.getElementById('splash-screen').style.display = 'none';
-                            checkAuthStatus();
-                        }, 800);
-                    }, 500);
-                }
-            }, 30);
-        };
+        // Müzik Kontrolü
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let isMusicPlaying = false;
 
-        // --- 2. HESAP SİSTEMİ MANTIĞI ---
-        function toggleAuth() {
-            const lBox = document.getElementById('loginBox');
-            const rBox = document.getElementById('registerBox');
-            lBox.style.display = lBox.style.display === 'none' ? 'block' : 'none';
-            rBox.style.display = rBox.style.display === 'none' ? 'block' : 'none';
-        }
-
-        function handleRegister() {
-            const u = document.getElementById('regUser').value;
-            const p = document.getElementById('regPass').value;
-            if (u && p) {
-                localStorage.setItem('user_' + u, p);
-                alert('Kayıt başarılı! Şimdi giriş yapabilirsin.');
-                toggleAuth();
-            } else { alert('Lütfen tüm alanları doldur!'); }
-        }
-
-        function handleLogin() {
-            const u = document.getElementById('loginUser').value;
-            const p = document.getElementById('loginPass').value;
-            const savedPass = localStorage.getItem('user_' + u);
-
-            if (savedPass && savedPass === p) {
-                localStorage.setItem('isLoggedIn', 'true');
-                localStorage.setItem('currentUser', u);
-                startLauncher(u);
-            } else { alert('Hatalı kullanıcı adı veya şifre!'); }
-        }
-
-        function checkAuthStatus() {
-            if (localStorage.getItem('isLoggedIn') === 'true') {
-                startLauncher(localStorage.getItem('currentUser'));
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerText = "Müzik: Kapalı";
             } else {
-                document.getElementById('auth-screen').style.display = 'flex';
+                bgMusic.volume = 0.2;
+                bgMusic.play();
+                musicBtn.innerText = "Müzik: Açık";
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // Modal (Hesap Penceresi) Kontrolü
+        const modal = document.getElementById('accountModal');
+
+        function openModal() {
+            modal.style.display = 'flex';
+            // Varsa kaydedilmiş açıklamayı yükle
+            const savedBio = localStorage.getItem('omerStudioBio');
+            if(savedBio) {
+                document.getElementById('userBio').value = savedBio;
             }
         }
 
-        function startLauncher(user) {
-            document.getElementById('auth-screen').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'flex';
-            document.getElementById('welcomeUser').innerText = "Hoş geldin, " + user;
+        function closeModal() {
+            modal.style.display = 'none';
         }
 
-        function logout() {
-            localStorage.removeItem('isLoggedIn');
-            location.reload();
+        function saveProfile() {
+            const bioText = document.getElementById('userBio').value;
+            localStorage.setItem('omerStudioBio', bioText);
+            alert("Profil başarıyla güncellendi!");
+            closeModal();
         }
 
-        // --- 3. MENÜ & DINOFAST (Önceki kodların sadeleştirilmiş hali) ---
-        const menuItems = document.querySelectorAll('.menu-item');
-        menuItems.forEach(item => {
-            item.addEventListener('click', () => {
-                if(!item.hasAttribute('data-target')) return;
-                menuItems.forEach(m => m.classList.remove('active'));
-                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-                item.classList.add('active');
-                document.getElementById(item.getAttribute('data-target')).classList.add('active');
-            });
-        });
-
-        document.getElementById('toggleBtn').onclick = () => document.getElementById('sidebar').classList.toggle('collapsed');
-
-        // dinoFAST Motoru (Hızlı Versiyon)
-        const canvas = document.getElementById('dinoCanvas');
-        const ctx = canvas.getContext('2d');
-        let isPlaying = false, score = 0, speed = 5, dinoY = 240, dy = 0, frames = 0;
-        let obstacles = [];
-
-        function resetDino() {
-            score = 0; speed = 5; obstacles = []; frames = 0; isPlaying = true;
-            document.getElementById('gameOverlay').classList.add('hidden');
-            gameLoop();
+        // Modal dışına tıklayınca kapatma
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
         }
 
-        function gameLoop() {
-            if (!isPlaying) return;
-            ctx.clearRect(0,0,800,300);
-            ctx.fillStyle = "#334155"; ctx.fillRect(0, 250, 800, 50); // Zemin
+        // Arama Sistemi (Oyunları Filtreler)
+        function searchGames() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let gameCards = document.getElementsByClassName('game-card');
 
-            dy += 0.6; dinoY += dy;
-            if (dinoY > 240) { dinoY = 240; dy = 0; }
-            ctx.font = "40px Arial"; ctx.fillText("🦖", 50, dinoY);
-
-            if (frames % 100 === 0) obstacles.push({x: 800, w: 30});
-            obstacles.forEach((o, i) => {
-                o.x -= speed;
-                ctx.fillText("🌵", o.x, 245);
-                if (o.x < 80 && o.x > 30 && dinoY > 210) {
-                    isPlaying = false;
-                    document.getElementById('gameOverlay').classList.remove('hidden');
+            for (let i = 0; i < gameCards.length; i++) {
+                let title = gameCards[i].getElementsByClassName('game-title')[0].innerText.toLowerCase();
+                if (title.indexOf(input) > -1) {
+                    gameCards[i].style.display = "";
+                } else {
+                    gameCards[i].style.display = "none";
                 }
-                if (o.x < -50) obstacles.splice(i, 1);
-            });
-
-            score += 0.1; speed += 0.001; frames++;
-            document.getElementById('scoreDisplay').innerText = "Skor: " + Math.floor(score);
-            requestAnimationFrame(gameLoop);
+            }
         }
-
-        window.addEventListener('keydown', (e) => {
-            if (e.code === "Space" && dinoY === 240) dy = -12;
-        });
-        document.getElementById('startBtn').onclick = resetDino;
-
     </script>
 </body>
 </html>
