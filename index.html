@@ -3,477 +3,269 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ömer Studio - Game Launcher</title>
+    <title>Ömer Studio | Cyberpunk Hub</title>
     <style>
-        /* Genel Tasarım ve Sarı-Lacivert Tema */
         :root {
-            --bg-color: #070b19; /* Koyu Lacivert Arkaplan */
-            --panel-bg: #0f1934; /* Lacivert Panel */
-            --primary-color: #FFED00; /* Parlak Sarı */
-            --primary-hover: #e6d500;
-            --text-main: #ffffff;
-            --text-muted: #8b9bb4;
-            --border-color: #1a2a54;
+            /* Cyberpunk Tema Değişkenleri */
+            --bg: #050505;
+            --panel: rgba(20, 20, 40, 0.9);
+            --neon-blue: #00ffff;
+            --neon-pink: #ff00ff;
+            --neon-yellow: #feff00;
+            --text: #ffffff;
+            --border: 2px solid var(--neon-blue);
+            --shadow: 0 0 15px var(--neon-blue);
         }
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
+        .classic-theme {
+            --bg: #f0f2f5;
+            --panel: #ffffff;
+            --neon-blue: #1a73e8;
+            --neon-pink: #d93025;
+            --neon-yellow: #fabb05;
+            --text: #202124;
+            --border: 1px solid #dadce0;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        /* Üst Menü (Navbar) */
-        .navbar {
-            background-color: var(--panel-bg);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 3px solid var(--primary-color);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; font-family: 'Orbitron', 'Segoe UI', sans-serif;
+            background-color: var(--bg); color: var(--text);
+            transition: 0.5s ease; overflow-x: hidden;
         }
 
-        .logo {
-            font-size: 26px;
-            font-weight: 900;
-            color: var(--primary-color);
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
+        /* --- GİRİŞ & KAYIT EKRANI --- */
+        #authScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #050505, #101025);
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
         }
 
-        .search-bar {
-            display: flex;
-            align-items: center;
-            background-color: var(--bg-color);
-            border: 1px solid var(--border-color);
-            border-radius: 25px;
-            padding: 8px 15px;
-            width: 350px;
-            transition: 0.3s;
+        .auth-card {
+            background: var(--panel); padding: 40px; border-radius: 15px;
+            border: var(--border); box-shadow: var(--shadow); width: 350px; text-align: center;
         }
 
-        .search-bar:focus-within {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 8px rgba(255, 237, 0, 0.3);
-        }
-
-        .search-bar input {
-            background: none;
-            border: none;
-            color: var(--text-main);
-            outline: none;
-            width: 100%;
-            padding: 5px;
-            font-size: 15px;
-        }
-
-        .nav-buttons button {
-            background-color: transparent;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 10px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-            margin-left: 10px;
-            font-weight: bold;
-        }
-
-        .nav-buttons button:hover {
-            background-color: var(--border-color);
-        }
-
-        .nav-buttons .account-btn {
-            background-color: var(--primary-color);
-            color: #070b19;
-            border: none;
-        }
-
-        .nav-buttons .account-btn:hover {
-            background-color: var(--primary-hover);
-            transform: scale(1.05);
-        }
-
-        /* Ana İçerik ve Oyun Izgarası */
-        .main-content {
-            padding: 40px;
-            flex: 1;
-        }
-
-        .section-title {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 25px;
-            border-left: 5px solid var(--primary-color);
-            padding-left: 12px;
-            color: var(--text-main);
-        }
-
-        .game-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        .game-card {
-            background-color: var(--panel-bg);
-            border-radius: 12px;
-            padding: 25px 20px;
-            text-align: center;
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            text-decoration: none;
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .game-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 10px 20px rgba(255, 237, 0, 0.15);
-            border-color: var(--primary-color);
-        }
-
-        .game-icon {
-            font-size: 50px;
-            margin-bottom: 15px;
-        }
-
-        .game-title {
-            font-size: 19px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: var(--text-main);
-        }
-
-        .play-btn {
-            background-color: var(--border-color);
-            color: var(--text-main);
-            padding: 10px;
-            border-radius: 6px;
-            margin-top: auto;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .game-card:hover .play-btn {
-            background-color: var(--primary-color);
-            color: #070b19;
-        }
-
-        /* Kapalı/Bakımda Olan Oyunlar (TekinZOR) */
-        .game-card.disabled {
-            opacity: 0.5;
-            pointer-events: none;
-            filter: grayscale(80%);
-            border-color: #333;
-        }
+        .auth-card h1 { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); margin-bottom: 30px; }
         
-        .game-card.disabled .play-btn {
-            background-color: #222;
-            color: #777;
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group input {
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.5);
+            border: 1px solid var(--neon-blue); color: white; border-radius: 5px; box-sizing: border-box;
         }
 
-        /* Sosyal Medya Alt Bilgisi */
-        .footer {
-            background-color: var(--panel-bg);
-            padding: 25px;
-            text-align: center;
-            border-top: 1px solid var(--border-color);
+        .auth-btn {
+            width: 100%; padding: 12px; background: var(--neon-blue); color: black;
+            border: none; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 10px;
         }
 
-        .social-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            margin: 0 15px;
-            font-weight: bold;
-            font-size: 15px;
-            transition: color 0.2s;
+        .toggle-link { color: var(--neon-yellow); cursor: pointer; font-size: 14px; margin-top: 15px; display: block; }
+
+        /* --- ANA MERKEZ (HUB) --- */
+        #mainHub { display: none; height: 100vh; flex-direction: row; }
+
+        /* Sol Menü (Oyunlar ve İçerik) */
+        .content-area { flex: 1; padding: 30px; overflow-y: auto; }
+
+        /* Sağ Panel (Sidebar) */
+        .sidebar {
+            width: 280px; background: var(--panel); border-left: var(--border);
+            display: flex; flex-direction: column; padding: 20px; box-shadow: var(--shadow);
         }
 
-        .social-links a:hover {
-            color: var(--primary-color);
+        .nav-item {
+            padding: 15px; margin-bottom: 10px; background: rgba(255,255,255,0.05);
+            border-radius: 8px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px;
         }
+        .nav-item:hover { background: var(--neon-blue); color: black; box-shadow: 0 0 10px var(--neon-blue); }
 
-        .social-links span {
-            color: var(--border-color);
+        /* Oyun Kartları */
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .game-card {
+            background: var(--panel); border: 1px solid var(--neon-blue); border-radius: 10px;
+            padding: 20px; text-align: center; text-decoration: none; color: white; transition: 0.3s;
         }
+        .game-card:hover { transform: scale(1.05); border-color: var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink); }
+        .game-card.disabled { opacity: 0.3; cursor: not-allowed; }
 
-        /* Hesap Modalı (Açılır Pencere) */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
+        /* --- AYARLAR & PROFİL MODALLARI --- */
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--panel); border: var(--border); box-shadow: var(--shadow);
+            padding: 30px; border-radius: 15px; z-index: 2000; width: 400px;
         }
+        .overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); z-index: 1500; }
 
-        .modal-content {
-            background-color: var(--panel-bg);
-            border: 2px solid var(--primary-color);
-            border-radius: 12px;
-            padding: 30px;
-            width: 420px;
-            position: relative;
-            box-shadow: 0 0 30px rgba(0,0,0,0.8);
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 15px; right: 20px;
-            font-size: 28px;
-            cursor: pointer;
-            color: var(--text-muted);
-            transition: 0.2s;
-        }
-
-        .close-btn:hover { color: #ff4444; }
-
-        .profile-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-
-        .avatar {
-            width: 70px; height: 70px;
-            background-color: var(--primary-color);
-            border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 30px; color: #070b19; font-weight: 900;
-            margin-right: 20px;
-            border: 3px solid #fff;
-        }
-
-        .profile-name {
-            margin: 0 0 5px 0;
-            color: var(--primary-color);
-            font-size: 22px;
-        }
-
-        textarea {
-            width: 100%;
-            height: 90px;
-            background-color: var(--bg-color);
-            border: 1px solid var(--border-color);
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            resize: none;
-            box-sizing: border-box;
-            font-family: inherit;
-        }
-
-        textarea:focus {
-            border-color: var(--primary-color);
-            outline: none;
-        }
-
-        .yt-bind-btn {
-            width: 100%;
-            background-color: #FF0000;
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            transition: 0.2s;
-        }
-
-        .yt-bind-btn:hover { background-color: #cc0000; }
-
-        .save-btn {
-            width: 100%;
-            background-color: var(--primary-color);
-            color: #070b19;
-            border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: 0.2s;
-        }
-
-        .save-btn:hover { background-color: var(--primary-hover); }
+        .yt-connected { color: #ff0000; font-weight: bold; margin-top: 10px; display: block; }
     </style>
 </head>
 <body>
 
-    <audio id="bgMusic" loop>
-        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bgMusic" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"></audio>
 
-    <div class="navbar">
-        <div class="logo">Ömer Studio</div>
-        
-        <div class="search-bar">
-            <span>🔍</span>
-            <input type="text" id="searchInput" placeholder="Oyunları veya arkadaşları ara..." onkeyup="searchGames()">
+    <div id="authScreen">
+        <div class="auth-card" id="loginBox">
+            <h1>ÖMER STUDIO</h1>
+            <div class="input-group"><input type="text" id="logUser" placeholder="Kullanıcı Adı"></div>
+            <div class="input-group"><input type="password" id="logPass" placeholder="Şifre"></div>
+            <button class="auth-btn" onclick="login()">SİSTEME BAĞLAN</button>
+            <span class="toggle-link" onclick="toggleAuth(false)">Hesabın yok mu? Kayıt Ol</span>
         </div>
 
-        <div class="nav-buttons">
-            <button onclick="toggleMusic()" id="musicBtn">Müzik: Kapalı</button>
-            <button class="account-btn" onclick="openModal()">Hesabım</button>
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="section-title">Oyun Kütüphanesi</div>
-        
-        <div class="game-grid" id="gameGrid">
-            
-            <a href="https://omerfarukevran430-ctrl.github.io/omercraft/" class="game-card">
-                <div class="game-icon">⛏️</div>
-                <div class="game-title">ÖmerCraft</div>
-                <div class="play-btn">Oyna</div>
-            </a>
-
-            <a href="https://omerfarukevran430-ctrl.github.io/aftg/" class="game-card">
-                <div class="game-icon">🗳️</div>
-                <div class="game-title">SeçimCraft</div>
-                <div class="play-btn">Oyna</div>
-            </a>
-
-            <a href="#" class="game-card disabled">
-                <div class="game-icon">🏃</div>
-                <div class="game-title">TekinZOR</div>
-                <div class="play-btn">Geçici Olarak Kapalı</div>
-            </a>
-
-            <a href="https://omerfarukevran430-ctrl.github.io/Tekin-prototip/" class="game-card">
-                <div class="game-icon">⚙️</div>
-                <div class="game-title">TekinZOR Prototip</div>
-                <div class="play-btn">Test Et</div>
-            </a>
-
-            <a href="https://omerfarukevran430-ctrl.github.io/ads-z/" class="game-card">
-                <div class="game-icon">🚪</div>
-                <div class="game-title">No Escape</div>
-                <div class="play-btn">Oyna</div>
-            </a>
-
-            <a href="#" class="game-card">
-                <div class="game-icon">🖱️</div>
-                <div class="game-title">Tıklama Oyunu</div>
-                <div class="play-btn">Oyna</div>
-            </a>
-
+        <div class="auth-card" id="registerBox" style="display: none;">
+            <h1>YENİ KAYIT</h1>
+            <div class="input-group"><input type="text" id="regUser" placeholder="Kullanıcı Adı"></div>
+            <div class="input-group"><input type="password" id="regPass" placeholder="Şifre"></div>
+            <div class="input-group"><input type="password" id="regPassConfirm" placeholder="Şifre Tekrar"></div>
+            <button class="auth-btn" style="background: var(--neon-pink);" onclick="register()">VERİTABANINA EKLE</button>
+            <span class="toggle-link" onclick="toggleAuth(true)">Zaten üye misin? Giriş Yap</span>
         </div>
     </div>
 
-    <div class="footer">
-        <div class="social-links">
-            <a href="https://www.youtube.com/@TheBaddking2" target="_blank">▶ baddking 2</a>
-            <span>|</span>
-            <a href="https://www.youtube.com/@Tekini%C5%9Fko" target="_blank">▶ Tekinişko</a>
-            <span>|</span>
-            <a href="https://www.youtube.com/@TheBaddking" target="_blank">▶ TheBaddking</a>
-        </div>
-    </div>
-
-    <div class="modal-overlay" id="accountModal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-            
-            <div class="profile-header">
-                <div class="avatar">Ö</div>
-                <div>
-                    <h2 class="profile-name">Ömer Studio Yetkilisi</h2>
-                    <span style="color: #4CAF50; font-size: 14px; font-weight: bold;">● Çevrimiçi</span>
-                </div>
+    <div id="mainHub">
+        <div class="content-area">
+            <h2 id="welcomeText">Hoş geldin, Oyuncu</h2>
+            <div class="game-grid" id="gameGrid">
+                <a href="https://omerfarukevran430-ctrl.github.io/omercraft/" class="game-card"><h3>ÖmerCraft</h3><p>⛏️ Macera başlasın</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/aftg/" class="game-card"><h3>SeçimCraft</h3><p>🗳️ Yönetim sende</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/Click-Man/" class="game-card"><h3>Click Man</h3><p>🖱️ Hızlı tıkla!</p></a>
+                <a href="https://omerfarukevran430-ctrl.github.io/ads-z/" class="game-card"><h3>No Escape</h3><p>🚪 Kaçış yok</p></a>
+                <a href="#" class="game-card disabled"><h3>TekinZOR</h3><p>🔒 Bakımda</p></a>
             </div>
-
-            <label for="userBio" style="color: var(--text-muted); font-size: 14px; font-weight: bold;">Kendin Hakkında Bir Şeyler Yaz:</label>
-            <textarea id="userBio" placeholder="Oyun tarzını veya sevdiğin şeyleri buraya ekle..."></textarea>
-
-            <button class="yt-bind-btn" onclick="alert('YouTube hesabına bağlanıyor...')">
-                ▶ YouTube Kanalını Bağla
-            </button>
-
-            <button class="save-btn" onclick="saveProfile()">Değişiklikleri Kaydet</button>
         </div>
+
+        <div class="sidebar">
+            <h3 style="color: var(--neon-yellow);">KONTROL PANELİ</h3>
+            <div class="nav-item" onclick="openProfile()">👤 Hesabım</div>
+            <div class="nav-item">🎮 Oyunlar</div>
+            <div class="nav-item">🦖 DinoFAST</div>
+            <div class="nav-item" onclick="openSettings()">⚙️ Ayarlar</div>
+            <div class="nav-item" style="margin-top: auto; color: var(--neon-pink);" onclick="location.reload()">⚠️ Çıkış Yap</div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+    <div class="modal" id="profileModal">
+        <h2>PROFİLİ DÜZENLE</h2>
+        <div class="input-group">
+            <label>Kullanıcı Adı:</label>
+            <input type="text" id="profUser">
+        </div>
+        <div class="input-group">
+            <label>Yeni Şifre:</label>
+            <input type="password" id="profPass" placeholder="Değiştirmeyeceksen boş bırak">
+        </div>
+        <div class="input-group">
+            <label>Hakkımda:</label>
+            <textarea id="profBio" style="width:100%; height:60px; background:black; color:white; border:1px solid var(--neon-blue);"></textarea>
+        </div>
+        <div class="input-group">
+            <label>YouTube Kanal Adı:</label>
+            <input type="text" id="profYT" placeholder="Kanal adını gir">
+            <span id="ytStatus" class="yt-connected" style="display:none;">✅ Bağlı</span>
+        </div>
+        <button class="auth-btn" onclick="saveProfile()">GÜNCELLE</button>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <h2>SİSTEM AYARLARI</h2>
+        <div class="input-group">
+            <label>Tema Seçimi:</label>
+            <select id="themeSelect" onchange="changeTheme()" style="width:100%; padding:10px;">
+                <option value="cyber">Cyberpunk (Neon)</option>
+                <option value="classic">Klasik (Sade)</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Dil / Language:</label>
+            <select id="langSelect" style="width:100%; padding:10px;">
+                <option value="tr">Türkçe</option>
+                <option value="en">English</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+            </select>
+        </div>
+        <button class="auth-btn" onclick="closeAll()">TAMAM</button>
     </div>
 
     <script>
-        // Müzik Kontrolü
-        const bgMusic = document.getElementById('bgMusic');
-        const musicBtn = document.getElementById('musicBtn');
-        let isMusicPlaying = false;
+        let userData = { user: "", pass: "", bio: "", yt: "" };
 
-        function toggleMusic() {
-            if (isMusicPlaying) {
-                bgMusic.pause();
-                musicBtn.innerText = "Müzik: Kapalı";
-                musicBtn.style.color = "var(--text-main)";
+        function toggleAuth(isLogin) {
+            document.getElementById('loginBox').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('registerBox').style.display = isLogin ? 'none' : 'block';
+        }
+
+        function register() {
+            const u = document.getElementById('regUser').value;
+            const p = document.getElementById('regPass').value;
+            const pc = document.getElementById('regPassConfirm').value;
+
+            if(u && p && p === pc) {
+                userData.user = u;
+                userData.pass = p;
+                alert("Kayıt başarılı! Şimdi giriş yapabilirsin.");
+                toggleAuth(true);
             } else {
-                bgMusic.volume = 0.2; // Ses seviyesi rahatsız etmeyecek şekilde ayarlandı
-                bgMusic.play().catch(() => alert("Tarayıcınız müziği başlatmayı engelledi, lütfen tekrar tıklayın."));
-                musicBtn.innerText = "Müzik: Açık 🎵";
-                musicBtn.style.color = "var(--primary-color)";
-            }
-            isMusicPlaying = !isMusicPlaying;
-        }
-
-        // Modal (Hesap Penceresi) Kontrolü
-        const modal = document.getElementById('accountModal');
-
-        function openModal() {
-            modal.style.display = 'flex';
-            // Daha önce kaydedilmiş açıklamayı yükle
-            const savedBio = localStorage.getItem('omerStudioBio');
-            if(savedBio) {
-                document.getElementById('userBio').value = savedBio;
+                alert("Şifreler uyuşmuyor veya alanlar boş!");
             }
         }
 
-        function closeModal() {
-            modal.style.display = 'none';
+        function login() {
+            const u = document.getElementById('logUser').value;
+            const p = document.getElementById('logPass').value;
+
+            if(u === userData.user && p === userData.pass && u !== "") {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('mainHub').style.display = 'flex';
+                document.getElementById('welcomeText').innerText = `Hoş geldin, ${u} ⚡`;
+                document.getElementById('bgMusic').play();
+            } else {
+                alert("Hatalı giriş! Lütfen önce kayıt olun.");
+            }
+        }
+
+        function openProfile() {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('profileModal').style.display = 'block';
+            document.getElementById('profUser').value = userData.user;
+            document.getElementById('profBio').value = userData.bio;
+            document.getElementById('profYT').value = userData.yt;
         }
 
         function saveProfile() {
-            const bioText = document.getElementById('userBio').value;
-            localStorage.setItem('omerStudioBio', bioText);
-            alert("Profil bilgilerin başarıyla kaydedildi!");
-            closeModal();
+            userData.user = document.getElementById('profUser').value;
+            userData.bio = document.getElementById('profBio').value;
+            userData.yt = document.getElementById('profYT').value;
+            if(document.getElementById('profPass').value) {
+                userData.pass = document.getElementById('profPass').value;
+            }
+            if(userData.yt) document.getElementById('ytStatus').style.display = 'block';
+            
+            document.getElementById('welcomeText').innerText = `Hoş geldin, ${userData.user} ⚡`;
+            alert("Profil güncellendi!");
+            closeAll();
         }
 
-        // Modal dışına tıklayınca kapatma
-        window.onclick = function(event) {
-            if (event.target == modal) {
-                closeModal();
+        function openSettings() {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('settingsModal').style.display = 'block';
+        }
+
+        function changeTheme() {
+            const theme = document.getElementById('themeSelect').value;
+            if(theme === 'classic') {
+                document.body.classList.add('classic-theme');
+            } else {
+                document.body.classList.remove('classic-theme');
             }
         }
 
-        // Arama Sistemi (Oyunları Filtreler)
-        function searchGames() {
-            let input = document.getElementById('searchInput').value.toLowerCase();
-            let gameCards = document.getElementsByClassName('game-card');
-
-            for (let i = 0; i < gameCards.length; i++) {
-                let title = gameCards[i].getElementsByClassName('game-title')[0].innerText.toLowerCase();
-                if (title.indexOf(input) > -1) {
-                    gameCards[i].style.display = "";
-                } else {
-                    gameCards[i].style.display = "none";
-                }
-            }
+        function closeAll() {
+            document.getElementById('overlay').style.display = 'none';
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
         }
     </script>
 </body>
